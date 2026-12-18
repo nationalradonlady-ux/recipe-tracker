@@ -34,6 +34,8 @@ select{border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height
 @media(max-width:520px){.erow{grid-template-columns:4.5em minmax(0,1fr) 44px}.erow input:nth-of-type(2){grid-column:1/3;order:4}}
 .kind{font:700 12px/1 "League Spartan",sans-serif;border-radius:999px;padding:4px 9px;margin-left:8px;vertical-align:middle;display:inline-block;letter-spacing:0}.kind.recipe{border:1px solid var(--red);color:var(--redd)}.kind.prep{background:var(--red);color:#fff}.kind.dessert{background:var(--line);color:var(--redd)}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.nutin{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.nutin label{margin:0;font-weight:400;font-size:13px}
+.nut{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}.nut div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.nut b{display:block;font-size:24px;color:var(--redd);line-height:1.1}.nut span{font-size:13px;color:var(--soft)}
 .night b{font-weight:700}.night small{display:block;color:var(--soft);font-weight:400}
 .night.today b{color:var(--redd)}
 @media(max-width:520px){.night{grid-template-columns:minmax(0,1fr) auto}.night select{grid-column:1/-1;order:3}}
@@ -185,6 +187,14 @@ dialog::backdrop{background:#0007}
     <label>Seasonings</label><div id="rSeaBox"></div>
     <label for="rSteps">Steps, one per line</label>
     <textarea id="rSteps"></textarea>
+    <label>Nutrition per serving (optional)</label>
+    <div class="nutin">
+      <label>Servings<input id="nServ" inputmode="decimal" placeholder="4"></label>
+      <label>Calories<input id="nCal" inputmode="decimal" placeholder="450"></label>
+      <label>Protein (g)<input id="nPro" inputmode="decimal" placeholder="35"></label>
+      <label>Fat (g)<input id="nFat" inputmode="decimal" placeholder="12"></label>
+      <label>Fiber (g)<input id="nFib" inputmode="decimal" placeholder="6"></label>
+    </div>
     <label for="rSrc">Source link (optional)</label><input id="rSrc" type="url" placeholder="https://">
     <div class="row" style="margin-top:16px;justify-content:flex-end">
       <button type="button" id="dlgX">Cancel</button><button class="pri" id="dlgOk" type="submit">Save recipe</button>
@@ -228,7 +238,7 @@ function renderList(){
   const q=$('q').value.toLowerCase();
   const rs=recipes.filter(r=>r.name.toLowerCase().includes(q)&&(!kindF||kindOf(r)===kindF)).sort((a,b)=>b.updatedAt-a.updatedAt);
   $('list').innerHTML=rs.length?rs.map(r=>{const d=diffAll(r);const n=d.filter(x=>x.t!=='same').length;
-    return `<button class="item" data-id="${esc(r.id)}" aria-current="${r.id===sel}"><b>${esc(r.name)}${badge(r)}</b><small><span class="mini">${'★'.repeat(r.rating||0)}${'☆'.repeat(5-(r.rating||0))}</span> · ${r.ingredients.length} ingredient${r.ingredients.length===1?'':'s'}${r.comments?.length?` · ${r.comments.length} comment${r.comments.length>1?'s':''}`:''}</small></button>`}).join('')
+    return `<button class="item" data-id="${esc(r.id)}" aria-current="${r.id===sel}"><b>${esc(r.name)}${badge(r)}</b><small>${hasNut(r)&&r.nutrition.cal!=null?esc(r.nutrition.cal)+' cal · ':''}<span class="mini">${'★'.repeat(r.rating||0)}${'☆'.repeat(5-(r.rating||0))}</span> · ${r.ingredients.length} ingredient${r.ingredients.length===1?'':'s'}${r.comments?.length?` · ${r.comments.length} comment${r.comments.length>1?'s':''}`:''}</small></button>`}).join('')
     :`<div class="empty">${recipes.length?'No matches.':'No recipes yet. Add one to get started.'}</div>`;
 }
 $('list').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;sel=b.dataset.id;editing=false;renderList();renderDetail();if(innerWidth<760)$('detail').scrollIntoView({behavior:'smooth'})});
@@ -275,6 +285,7 @@ function renderDetail(){
   <div class="row"><div class="stars" role="radiogroup" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button role="radio" aria-checked="${r.rating===n}" aria-label="${n} star${n>1?'s':''}" data-star="${n}" class="${n<=(r.rating||0)?'on':''}">★</button>`).join('')}</div>
     <span class="muted">${r.rating?r.rating+' of 5':'Not rated yet'}</span>${src?' · '+src:''}</div>
 
+  ${nutHTML(r)}
   <div class="sec"><div class="row sp"><h3>Ingredients</h3><div class="row"><button id="eIng">Edit ingredients and seasonings</button>${changed?`<button class="ghost" id="tglDiff">${showDiff?'Hide changes':'Show changes from original'}</button>`:''}${changed?'<button class="ghost" id="reset">Reset to original</button>':''}</div></div>
     ${changed&&showDiff?`<div class="legend"><span><span class="tag a">added</span></span><span><span class="tag c">changed</span></span><span><span class="tag d">removed</span></span><span>compared with the original recipe</span></div>`:''}
     ${diffList(di,'No ingredients yet.')}
@@ -298,7 +309,7 @@ $('detail').addEventListener('click',e=>{
   if(t.dataset.star){const n=+t.dataset.star;save({...r,rating:r.rating===n?0:n})}
   else if(t.id==='del'){if(t.dataset.sure){remove(r.id)}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
   else if(t.id==='share')openShare(r);
-  else if(t.id==='eAll')openDlg(r);
+  else if(t.id==='eAll'||t.id==='eNut'){openDlg(r);if(t.id==='eNut')setTimeout(()=>$('nCal').focus(),50)}
   else if(t.id==='tglDiff'){showDiff=!showDiff;try{localStorage.setItem('rt-showdiff',showDiff?'1':'0')}catch(e){}renderDetail()}
   else if(t.id==='reset'){if(t.dataset.sure){save(logged(r,(r.original||[]).slice(),(r.originalSeasonings||[]).slice()))}else{t.dataset.sure=1;t.textContent='Tap again to reset'}}
   else if(t.id==='eIng'){editing=true;$('ingEd').innerHTML=`<div class="panel" style="background:var(--bg)"><h3 style="font-size:20px">Ingredients</h3>${editorHTML('edI',r.ingredients,'ing')}<h3 style="font-size:20px;margin-top:14px">Seasonings</h3>${editorHTML('edS',r.seasonings,'sea')}<div class="row" style="margin-top:10px;justify-content:flex-end"><button id="ingX">Cancel</button><button class="pri" id="ingOk">Save changes</button></div></div>`;$('ingEd').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -322,11 +333,20 @@ function logged(r,next,nextSea){
   return {...r,ingredients:next,seasonings:nextSea,history:[...(r.history||[]),{at:Date.now(),changes:ch}].slice(-40)};
 }
 
+/* nutrition */
+const NUT=[['servings','nServ','Servings',''],['cal','nCal','Calories',''],['protein','nPro','Protein','g'],['fat','nFat','Fat','g'],['fiber','nFib','Fiber','g']];
+const hasNut=r=>r.nutrition&&NUT.some(([k])=>k!=='servings'&&r.nutrition[k]!=null);
+function nutHTML(r){
+  if(!hasNut(r))return `<div class="sec"><h3>Nutrition</h3><p class="muted">No nutrition info yet. <button class="ghost" id="eNut" style="padding:0 4px">Add calories, protein, fat and fiber</button></p></div>`;
+  const n=r.nutrition;
+  return `<div class="sec"><div class="row sp"><h3>Nutrition</h3><span class="muted">per serving${n.servings?' · makes '+esc(n.servings)+' servings':''}</span></div><div class="nut">${NUT.slice(1).map(([k,,l,u])=>`<div><b>${n[k]!=null?esc(n[k])+u:'–'}</b><span>${l}</span></div>`).join('')}</div></div>`;
+}
+
 /* share */
 function shareText(r){
   const sec=(h,a)=>a&&a.length?`\n${h}\n`+a.map(l=>'- '+l).join('\n')+'\n':'';
   return `${r.name}\n${KINDS[kindOf(r)]}${r.rating?' · '+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating):''}\n`+
-    sec('Ingredients',r.ingredients)+sec('Seasonings',r.seasonings)+
+    (hasNut(r)?'\nPer serving: '+NUT.slice(1).filter(([k])=>r.nutrition[k]!=null).map(([k,,l,u])=>l+' '+r.nutrition[k]+u).join(', ')+(r.nutrition.servings?' (makes '+r.nutrition.servings+' servings)':'')+'\n':'')+sec('Ingredients',r.ingredients)+sec('Seasonings',r.seasonings)+
     (r.steps?.length?'\nSteps\n'+r.steps.map((x,i)=>(i+1)+'. '+x).join('\n')+'\n':'')+
     (/^https:\/\//.test(r.source||'')?'\nSource: '+r.source+'\n':'');
 }
@@ -341,15 +361,16 @@ $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('shTxt')
 /* new / edit dialog */
 let dlgId=null;
 function openDlg(r,pre){dlgId=r?.id||null;$('dlgT').textContent=r?'Edit recipe':'New recipe';
-  const s=r||pre||{};$('rName').value=s.name||'';$('rKind').value=kindOf(s);$('rIngBox').innerHTML=editorHTML('rIng',s.ingredients,'ing');$('rSeaBox').innerHTML=editorHTML('rSea',s.seasonings,'sea');$('rSteps').value=(s.steps||[]).join('\n');$('rSrc').value=s.source||'';
+  const s=r||pre||{};$('rName').value=s.name||'';$('rKind').value=kindOf(s);$('rIngBox').innerHTML=editorHTML('rIng',s.ingredients,'ing');$('rSeaBox').innerHTML=editorHTML('rSea',s.seasonings,'sea');$('rSteps').value=(s.steps||[]).join('\n');$('rSrc').value=s.source||'';NUT.forEach(([k,id])=>$(id).value=s.nutrition?.[k]??'');
   $('dlg').showModal();$('rName').focus()}
 $('newBtn').onclick=()=>openDlg();
 $('dlgX').onclick=()=>$('dlg').close();
 $('form').addEventListener('submit',e=>{e.preventDefault();
   const name=$('rName').value.trim(),kind=$('rKind').value;if(!name)return;
   const ing=readRows('rIng'),sea=readRows('rSea'),steps=lines($('rSteps').value),source=$('rSrc').value.trim();
-  if(dlgId){const r=recipes.find(x=>x.id===dlgId);save({...logged(r,ing,sea),name,kind,steps,source})}
-  else{const r={id:uid(),name,kind,original:ing,ingredients:ing,originalSeasonings:sea,seasonings:sea,steps,source,rating:0,comments:[],history:[],createdAt:Date.now()};sel=r.id;save(r)}
+  const nutrition={};NUT.forEach(([k,id])=>{const v=parseFloat($(id).value);if(isFinite(v)&&v>=0)nutrition[k]=v});
+  if(dlgId){const r=recipes.find(x=>x.id===dlgId);save({...logged(r,ing,sea),name,kind,steps,source,nutrition})}
+  else{const r={id:uid(),name,kind,nutrition,original:ing,ingredients:ing,originalSeasonings:sea,seasonings:sea,steps,source,rating:0,comments:[],history:[],createdAt:Date.now()};sel=r.id;save(r)}
   $('dlg').close();showTab('box');
 });
 
