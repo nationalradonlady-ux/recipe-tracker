@@ -1,0 +1,109 @@
+{
+ "app": "recipe-tracker",
+ "recipes": [
+  {
+   "comments": [
+    {
+     "at": 1797603543094,
+     "id": "mxt2qiwmpoepk",
+     "text": "Turned out well. Tom approved."
+    }
+   ],
+   "createdAt": 1797544924066,
+   "history": [
+    {
+     "at": 1797545598645,
+     "changes": [
+      "Added ingredient \u201c2.5 lb Chicken breast\u201d",
+      "Added ingredient \u201c16 oz Corn\u201d",
+      "Added ingredient \u201c300 g Non-fat greek yogurt\u201d",
+      "Added ingredient \u201c120 g Mayo\u201d",
+      "Added ingredient \u201c100 g Cojito Cheese\u201d",
+      "Added ingredient \u201c2 Jalapeno\u201d",
+      "Added ingredient \u201c4 Limes\u201d",
+      "Added ingredient \u201c.5 Red onion\u201d",
+      "Added ingredient \u201c1.5 Jasmine rice\u201d"
+     ]
+    },
+    {
+     "at": 1797603521258,
+     "changes": [
+      "Changed ingredient \u201c1.5 Jasmine rice\u201d to \u201c1.5 cups Jasmine rice\u201d",
+      "Added ingredient \u201c.5 cup cilantro\u201d",
+      "Added seasoning \u201c2 tsp garlic powder\u201d",
+      "Added seasoning \u201c2 tsp onion powder\u201d",
+      "Added seasoning \u201c1.5 tbsp smoked paprika\u201d",
+      "Added seasoning \u201c2 tsp oregano\u201d",
+      "Added seasoning \u201c1 tsp chili powder\u201d",
+      "Added seasoning \u201c1 tsp cumin\u201d",
+      "Added seasoning \u201c1 tsp salt\u201d",
+      "Added seasoning \u201c.5 tsp pepper\u201d",
+      "Added seasoning \u201c2 tsp chili powder for corn\u201d",
+      "Added seasoning \u201c1 tsp tajin for corn to taste\u201d"
+     ]
+    }
+   ],
+   "id": "mxs3u46a068gl",
+   "ingredients": [
+    "2.5 lb Chicken breast",
+    "16 oz Corn",
+    "300 g Non-fat greek yogurt",
+    "120 g Mayo",
+    "100 g Cojito Cheese",
+    "2 Jalapeno",
+    "4 Limes",
+    ".5 Red onion",
+    "1.5 cups Jasmine rice",
+    ".5 cup cilantro"
+   ],
+   "kind": "prep",
+   "name": "Chicken, Rice, Corn Mixture",
+   "original": [
+    "2.5 lb Chicken breast",
+    "16 oz Corn",
+    "300 g Non-fat greek yogurt",
+    "120 g Mayo",
+    "100 g Cojito Cheese",
+    "2 Jalapeno",
+    "4 Limes",
+    ".5 Red onion",
+    "1.5 cups Jasmine rice",
+    ".5 cup cilantro"
+   ],
+   "rating": 5,
+   "seasonings": [
+    "2 tsp garlic powder",
+    "2 tsp onion powder",
+    "1.5 tbsp smoked paprika",
+    "2 tsp oregano",
+    "1 tsp chili powder",
+    "1 tsp cumin",
+    "1 tsp salt",
+    ".5 tsp pepper",
+    "2 tsp chili powder for corn",
+    "1 tsp tajin for corn to taste"
+   ],
+   "source": "",
+   "steps": [
+    "Corn Mix: Mix corn, mayo, plain yogurt, red onion, jalapeno, limes, cojito cheese, chili powder, tajin, salt pepper",
+    "Cook 1.5 dry cups of jasmine rice",
+    "Mallet chicken. Coat both sides with seasoning mix, cook on medium-high heat for 6-7 minutes on each side in a covered pan. Shred meat.",
+    "Place rice in bottom of 6 containers, add chicken and corn mixture."
+   ],
+   "updatedAt": 1797603659407,
+   "originalSeasonings": [
+    "2 tsp garlic powder",
+    "2 tsp onion powder",
+    "1.5 tbsp smoked paprika",
+    "2 tsp oregano",
+    "1 tsp chili powder",
+    "1 tsp cumin",
+    "1 tsp salt",
+    ".5 tsp pepper",
+    "2 tsp chili powder for corn",
+    "1 tsp tajin for corn to taste"
+   ]
+  }
+ ],
+ "plans": {}
+}
