@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Recipe tracker</title>
-<meta name="description" content="A personal recipe box and weekly meal planner. Mark each entry as a recipe, meal prep or dessert, and share a recipe by copying it or sending it by email or text. Save recipes with ingredients (pounds, ounces, cups or grams), seasonings (teaspoons, tablespoons or grams) and steps, rate them with stars, leave comments, and edit ingredients while the app shows what changed from the original. Search your recipes by what is in your fridge or what you want, plan a dinner for each night of the week with a shopping list. Dark pink header with a clean white recipe card layout, like a digital recipe binder.">
+<meta name="description" content="A personal recipe box and weekly meal planner. Mark each entry as a recipe, meal prep or dessert, and share a recipe by copying it or sending it by email or text. Save recipes with ingredients (pounds, ounces, cups or grams), seasonings (teaspoons, tablespoons or grams) and steps, rate them with stars, leave comments, and edit ingredients while the app shows what changed from the original. Search your recipes by what is in your fridge or what you want, plan a dinner for each night of the week with a shopping list, and keep a daily food log with servings and calorie, protein, fat and fiber totals. Dark pink header with a clean white recipe card layout, like a digital recipe binder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -36,8 +36,12 @@ select{border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
 .nutin{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.nutin label{margin:0;font-weight:400;font-size:13px}
 .nut{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}.nut div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.nut b{display:block;font-size:24px;color:var(--redd);line-height:1.1}.nut span{font-size:13px;color:var(--soft)}
+.lgadd{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;align-items:end}.lgadd label{margin:0;font-weight:400;font-size:13px}.lgadd select{width:100%}
+.lgi{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.lgi small{display:block;color:var(--soft)}.lgi input{min-height:40px;padding:6px 8px}
 .night b{font-weight:700}.night small{display:block;color:var(--soft);font-weight:400}
 .night.today b{color:var(--redd)}
+.nx{grid-column:2/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--soft)}.nx input{width:4.5em;min-height:36px;padding:4px 8px}.nx button{min-height:36px}
+@media(max-width:520px){.nx{grid-column:1/-1;order:4}}
 @media(max-width:520px){.night{grid-template-columns:minmax(0,1fr) auto}.night select{grid-column:1/-1;order:3}}
 label{font-weight:600;font-size:14px;display:block;margin:12px 0 4px}
 header{background:var(--red);color:#fff;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
@@ -100,6 +104,7 @@ dialog::backdrop{background:#0007}
   <nav role="tablist">
     <button role="tab" data-tab="box" aria-selected="true">My recipes</button>
     <button role="tab" data-tab="plan" aria-selected="false">Meal plan</button>
+    <button role="tab" data-tab="log" aria-selected="false">Food log</button>
     <button role="tab" data-tab="fridge" aria-selected="false">What can I make?</button>
     
     <span id="status">Loading…</span>
@@ -139,6 +144,38 @@ dialog::backdrop{background:#0007}
     </div>
   </section>
 
+  <section id="log" hidden>
+    <div class="panel">
+      <div class="row sp"><h2 style="font-size:30px" id="lgT">Today</h2>
+        <div class="row"><button id="lgP" aria-label="Previous day">‹</button><button id="lgN0">Today</button><button id="lgN" aria-label="Next day">›</button></div></div>
+      <div class="nut" id="lgTot"></div>
+      <p class="muted" id="lgNote" style="margin:6px 0 0"></p>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3 style="font-size:22px">Add from my recipes</h3>
+      <div class="lgadd">
+        <label>Recipe<select id="lgRec"></select></label>
+        <label>Servings<input id="lgSrv" inputmode="decimal" value="1"></label>
+        <label>Meal<select id="lgMeal"></select></label>
+        <button class="pri" id="lgAddR">Add</button>
+      </div>
+      <details style="margin-top:12px"><summary style="font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center">Add something else (snack, drink, eating out)</summary>
+        <div class="lgadd" style="margin-top:8px">
+          <label style="grid-column:1/-1">What did you eat?<input id="lgName" placeholder="e.g. Apple, protein shake"></label>
+          <label>Servings<input id="lgOSrv" inputmode="decimal" value="1"></label>
+          <label>Calories<input id="lgCal" inputmode="decimal"></label>
+          <label>Protein (g)<input id="lgPro" inputmode="decimal"></label>
+          <label>Fat (g)<input id="lgFat" inputmode="decimal"></label>
+          <label>Fiber (g)<input id="lgFib" inputmode="decimal"></label>
+          <label>Meal<select id="lgOMeal"></select></label>
+          <button class="pri" id="lgAddO">Add</button>
+        </div>
+        <p class="muted" style="margin:4px 0 0">Enter nutrition for one serving. It is multiplied by the servings.</p>
+      </details>
+    </div>
+    <div class="panel" style="margin-top:14px"><div id="lgList"></div></div>
+  </section>
+
   <section id="fridge" hidden>
     <div class="panel">
       <h2 style="font-size:30px">What can I make?</h2>
@@ -159,7 +196,7 @@ dialog::backdrop{background:#0007}
 
   <section id="backup" class="panel" style="margin-top:30px">
     <h2 style="font-size:24px">Backup</h2>
-    <p class="muted">Your recipes are saved on this phone. Save a backup file now and then, so you can restore them on a new phone.</p>
+    <p class="muted">Your recipes, meal plans and food log are saved on this phone. Save a backup file now and then, so you can restore them on a new phone.</p>
     <div class="row"><button id="bkSave">Save backup file</button><label class="btn" for="bkFile" style="margin:0;font-size:16px">Restore from backup</label><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
     <p class="muted" id="bkMsg"></p>
   </section>
@@ -281,7 +318,7 @@ function renderDetail(){
   const src=/^https:\/\//.test(r.source||'')?`<a href="${esc(r.source)}" target="_blank" rel="noopener">Original source</a>`:'';
   el.innerHTML=`
   <div class="row sp"><h2 style="font-size:clamp(28px,4vw,40px)">${esc(r.name)}${badge(r)}</h2>
-    <div class="row"><button class="pri" id="share">Share</button><button id="eAll">Edit recipe</button><button class="ghost" id="del">Delete</button></div></div>
+    <div class="row"><button class="pri" id="ate">I ate this</button><button id="share">Share</button><button id="eAll">Edit recipe</button><button class="ghost" id="del">Delete</button></div></div>
   <div class="row"><div class="stars" role="radiogroup" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button role="radio" aria-checked="${r.rating===n}" aria-label="${n} star${n>1?'s':''}" data-star="${n}" class="${n<=(r.rating||0)?'on':''}">★</button>`).join('')}</div>
     <span class="muted">${r.rating?r.rating+' of 5':'Not rated yet'}</span>${src?' · '+src:''}</div>
 
@@ -309,6 +346,7 @@ $('detail').addEventListener('click',e=>{
   if(t.dataset.star){const n=+t.dataset.star;save({...r,rating:r.rating===n?0:n})}
   else if(t.id==='del'){if(t.dataset.sure){remove(r.id)}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
   else if(t.id==='share')openShare(r);
+  else if(t.id==='ate'){lgDay=ymd(new Date());showTab('log');$('lgRec').value=r.id;$('lgSrv').value='1';$('lgSrv').focus();$('lgSrv').select()}
   else if(t.id==='eAll'||t.id==='eNut'){openDlg(r);if(t.id==='eNut')setTimeout(()=>$('nCal').focus(),50)}
   else if(t.id==='tglDiff'){showDiff=!showDiff;try{localStorage.setItem('rt-showdiff',showDiff?'1':'0')}catch(e){}renderDetail()}
   else if(t.id==='reset'){if(t.dataset.sure){save(logged(r,(r.original||[]).slice(),(r.originalSeasonings||[]).slice()))}else{t.dataset.sure=1;t.textContent='Tap again to reset'}}
@@ -375,7 +413,7 @@ $('form').addEventListener('submit',e=>{e.preventDefault();
 });
 
 /* tabs */
-function showTab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['box','plan','fridge'].forEach(s=>$(s).hidden=s!==t);$('backup').hidden=t!=='box';if(t==='fridge')renderFridge();if(t==='plan')renderPlan()}
+function showTab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['box','plan','log','fridge'].forEach(s=>$(s).hidden=s!==t);if(t==='log')renderLog();$('backup').hidden=t!=='box';if(t==='fridge')renderFridge();if(t==='plan')renderPlan()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
 
 /* fridge search */
@@ -421,7 +459,7 @@ function renderPlan(){
   $('wkT').textContent=(thisWk?'This week · ':'Week of ')+f(wk)+' – '+f(end);
   const today=ymd(new Date());
   $('nights').innerHTML=DAYS.map((d,i)=>{const day=new Date(wk);day.setDate(day.getDate()+i);const id=p.nights?.[i]||'';const has=recipes.some(r=>r.id===id);
-    return `<div class="night ${ymd(day)===today?'today':''}"><b>${d}<small>${f(day)}</small></b><select data-night="${i}" aria-label="Dinner for ${d}">${opts(has?id:'','Nothing planned')}</select>${has?`<button class="ghost" data-open="${esc(id)}">Open</button>`:'<span></span>'}</div>`}).join('');
+    return `<div class="night ${ymd(day)===today?'today':''}"><b>${d}<small>${f(day)}</small></b><select data-night="${i}" aria-label="Dinner for ${d}">${opts(has?id:'','Nothing planned')}</select>${has?`<button class="ghost" data-open="${esc(id)}">Open</button>`:'<span></span>'}${has?nightExtra(p,i,id,ymd(day)):''}</div>`}).join('');
   const prep=(p.prep||[]).filter(id=>recipes.some(r=>r.id===id));
   $('prep').innerHTML=prep.length?prep.map(id=>{const r=recipes.find(x=>x.id===id);return `<div class="night" style="grid-template-columns:minmax(0,1fr) auto auto"><b>${esc(r.name)}</b><button class="ghost" data-open="${esc(id)}">Open</button><button class="ghost" data-unprep="${esc(id)}" aria-label="Remove ${esc(r.name)} from this week">Remove</button></div>`}).join(''):'<p class="muted">No weekly meals yet.</p>';
   $('prepSel').innerHTML=opts('','Choose a recipe',true);
@@ -432,7 +470,10 @@ function renderPlan(){
   $('shop').innerHTML=items.length?items.map(x=>`<li>${esc(x.l)} <span class="muted">· ${[...x.from].map(esc).join(', ')}</span></li>`).join(''):'<li class="muted">Plan some meals to build your list.</li>';
 }
 let shopText='';
-$('plan').addEventListener('change',e=>{const n=e.target.dataset.night;if(n!=null){const p=plan();savePlan({...p,nights:{...p.nights,[n]:e.target.value}})}});
+$('plan').addEventListener('change',e=>{const n=e.target.dataset.night,sv=e.target.dataset.nserv;if(n!=null){const p=plan();savePlan({...p,nights:{...p.nights,[n]:e.target.value}})}
+  else if(sv!=null){const v=parseFloat(e.target.value);const p=plan();savePlan({...p,serv:{...(p.serv||{}),[sv]:isFinite(v)&&v>0?v:1}})}});
+$('plan').addEventListener('click',e=>{const t=e.target.closest('[data-logday]');if(!t)return;const r=recipes.find(x=>x.id===t.dataset.rid);if(!r)return;
+  addLog(t.dataset.logday,{recipeId:r.id,name:r.name,servings:parseFloat(t.dataset.srv)||1,meal:'Dinner',per:{...(r.nutrition||{})}});t.textContent='Logged ✓';t.disabled=true});
 $('plan').addEventListener('click',e=>{const t=e.target;
   if(t.dataset.open){sel=t.dataset.open;editing=false;showTab('box');renderList();renderDetail()}
   else if(t.dataset.unprep){const p=plan();savePlan({...p,prep:(p.prep||[]).filter(x=>x!==t.dataset.unprep)})}});
@@ -443,6 +484,50 @@ $('wkN0').onclick=()=>{wk=monday(new Date());renderPlan()};
 $('shopCopy').onclick=async()=>{try{await navigator.clipboard.writeText(shopText);$('shopCopy').textContent='Copied'}catch(e){$('shopCopy').textContent='Copy not allowed here'}setTimeout(()=>$('shopCopy').textContent='Copy list',2000)};
 try{plans=JSON.parse(localStorage.getItem(PLS)||'{}')}catch(e){plans={}}
 
+/* food log */
+const MEALS=['Breakfast','Lunch','Dinner','Snack'];
+const LGS='recipe-tracker-log-v1';
+let logs={},lgDay=ymd(new Date());
+try{logs=JSON.parse(localStorage.getItem(LGS)||'{}')}catch(e){logs={}}
+const n1=v=>Math.round(v*10)/10;
+const itemNut=(it,k)=>it.per&&it.per[k]!=null?it.per[k]*(it.servings||1):null;
+function nightExtra(p,i,id,day){const r=recipes.find(x=>x.id===id),sv=p.serv?.[i]||1,n=r.nutrition||{};
+  const bits=n.cal!=null?[n1(n.cal*sv)+' cal',n.protein!=null?n1(n.protein*sv)+'g protein':''].filter(Boolean).join(' · '):'';
+  const done=(logs[day]?.items||[]).some(it=>it.recipeId===id&&it.fromPlan);
+  return `<div class="nx"><label style="margin:0;font-weight:400;display:flex;gap:6px;align-items:center">Servings <input data-nserv="${i}" inputmode="decimal" value="${esc(sv)}" aria-label="Servings"></label>${bits?`<span>${bits}</span>`:''}<button class="ghost" data-logday="${day}" data-rid="${esc(id)}" data-srv="${esc(sv)}" ${done?'disabled':''}>${done?'Logged ✓':'Log it'}</button></div>`}
+async function saveLog(day){const d={date:day,items:logs[day]?.items||[],updatedAt:Date.now()};logs[day]=d;
+  if(db){try{await db.doc('log/'+day).set(JSON.parse(JSON.stringify(d)))}catch(e){status('Could not save food log')}}
+  else{try{localStorage.setItem(LGS,JSON.stringify(logs))}catch(e){}}}
+function addLog(day,it){const d=logs[day]||{date:day,items:[]};logs[day]={...d,items:[...d.items,{id:uid(),at:Date.now(),fromPlan:it.meal==='Dinner'&&!!it.recipeId,...it}]};saveLog(day);renderLog()}
+function renderLog(){
+  if($('log').hidden)return;
+  const d=new Date(lgDay+'T12:00:00'),today=ymd(new Date());
+  $('lgT').textContent=lgDay===today?'Today':d.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'});
+  const items=logs[lgDay]?.items||[];
+  const tot=k=>n1(items.reduce((a,it)=>a+(itemNut(it,k)||0),0));
+  $('lgTot').innerHTML=NUT.slice(1).map(([k,,l,u])=>`<div><b>${tot(k)}${u}</b><span>${l}</span></div>`).join('');
+  const miss=items.filter(it=>!it.per||it.per.cal==null).length;
+  $('lgNote').textContent=items.length?(miss?miss+' item'+(miss>1?'s have':' has')+' no nutrition info, so totals may be low.':''):'Nothing logged yet for this day.';
+  const keep=document.activeElement?.closest?.('#log .lgadd');
+  if(!keep){$('lgRec').innerHTML=opts($('lgRec').value,'Choose a recipe');
+    const hr=new Date().getHours(),def=hr<11?'Breakfast':hr<15?'Lunch':hr<20?'Dinner':'Snack';
+    ['lgMeal','lgOMeal'].forEach(id=>{const cur=$(id).value||def;$(id).innerHTML=MEALS.map(m=>`<option ${m===cur?'selected':''}>${m}</option>`).join('')})}
+  $('lgList').innerHTML=items.length?MEALS.map(m=>{const g=items.filter(it=>(it.meal||'Snack')===m);if(!g.length)return'';
+    return `<h3 style="font-size:20px;margin-top:10px">${m}</h3>`+g.map(it=>{const c=itemNut(it,'cal'),pr=itemNut(it,'protein');
+      return `<div class="lgi"><div>${esc(it.name)}<small>${[c!=null?n1(c)+' cal':'',pr!=null?n1(pr)+'g protein':''].filter(Boolean).join(' · ')||'No nutrition info'}</small></div><label style="margin:0;font-weight:400;font-size:12px">Servings<input data-lsrv="${esc(it.id)}" inputmode="decimal" value="${esc(it.servings)}"></label><button class="ghost" data-lrm="${esc(it.id)}" aria-label="Remove ${esc(it.name)}">✕</button></div>`}).join('')}).join('')
+    :'<p class="muted">Add what you eat using the forms above, or tap "I ate this" on a recipe, or "Log it" in your meal plan.</p>';
+}
+const shiftDay=n=>{const d=new Date(lgDay+'T12:00:00');d.setDate(d.getDate()+n);lgDay=ymd(d);renderLog()};
+$('lgP').onclick=()=>shiftDay(-1);$('lgN').onclick=()=>shiftDay(1);$('lgN0').onclick=()=>{lgDay=ymd(new Date());renderLog()};
+$('lgAddR').onclick=()=>{const r=recipes.find(x=>x.id===$('lgRec').value);if(!r){$('lgRec').focus();return}
+  const sv=parseFloat($('lgSrv').value);addLog(lgDay,{recipeId:r.id,name:r.name,servings:isFinite(sv)&&sv>0?sv:1,meal:$('lgMeal').value,per:{...(r.nutrition||{})},fromPlan:false});$('lgSrv').value='1'};
+$('lgAddO').onclick=()=>{const name=$('lgName').value.trim();if(!name){$('lgName').focus();return}
+  const per={};[['cal','lgCal'],['protein','lgPro'],['fat','lgFat'],['fiber','lgFib']].forEach(([k,id])=>{const v=parseFloat($(id).value);if(isFinite(v)&&v>=0)per[k]=v;$(id).value=''});
+  const sv=parseFloat($('lgOSrv').value);addLog(lgDay,{name,servings:isFinite(sv)&&sv>0?sv:1,meal:$('lgOMeal').value,per,fromPlan:false});$('lgName').value='';$('lgOSrv').value='1'};
+$('lgList').addEventListener('click',e=>{const id=e.target.dataset.lrm;if(!id)return;const d=logs[lgDay];logs[lgDay]={...d,items:d.items.filter(x=>x.id!==id)};saveLog(lgDay);renderLog()});
+$('lgList').addEventListener('change',e=>{const id=e.target.dataset.lsrv;if(!id)return;const v=parseFloat(e.target.value);const d=logs[lgDay];
+  logs[lgDay]={...d,items:d.items.map(x=>x.id===id?{...x,servings:isFinite(v)&&v>0?v:x.servings}:x)};saveLog(lgDay);renderLog()});
+
 /* boot */
 function boot(list){recipes=list;renderList();renderDetail();if(!$('fridge').hidden)renderFridge();if(!$('plan').contains(document.activeElement))renderPlan()}
 try{boot(JSON.parse(localStorage.getItem(LS)||'[]'))}catch(e){boot([])}
@@ -451,9 +536,9 @@ status('Saved on this phone');
 (async()=>{try{if(localStorage.getItem('rt-starter-done'))return;localStorage.setItem('rt-starter-done','1');if(recipes.length)return;
   const d=await (await fetch('starter.json',{cache:'no-store'})).json();if(!Array.isArray(d.recipes)||!d.recipes.length)return;
   recipes=d.recipes;localStorage.setItem(LS,JSON.stringify(recipes));boot(recipes)}catch(e){}})();
-$('bkSave').onclick=()=>{const data=JSON.stringify({app:'recipe-tracker',savedAt:Date.now(),recipes,plans},null,1);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='recipes-backup-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();$('bkMsg').textContent='Backup saved to your downloads.'};
+$('bkSave').onclick=()=>{const data=JSON.stringify({app:'recipe-tracker',savedAt:Date.now(),recipes,plans,logs},null,1);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='recipes-backup-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();$('bkMsg').textContent='Backup saved to your downloads.'};
 $('bkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.recipes))throw 0;
-  const have=new Set(recipes.map(r=>r.id));d.recipes.forEach(r=>{if(r&&r.id&&r.name&&!have.has(r.id))recipes.push(r)});plans={...(d.plans||{}),...plans};
+  const have=new Set(recipes.map(r=>r.id));d.recipes.forEach(r=>{if(r&&r.id&&r.name&&!have.has(r.id))recipes.push(r)});plans={...(d.plans||{}),...plans};logs={...(d.logs||{}),...logs};localStorage.setItem(LGS,JSON.stringify(logs));
   localStorage.setItem(LS,JSON.stringify(recipes));localStorage.setItem(PLS,JSON.stringify(plans));boot(recipes);$('bkMsg').textContent='Restored '+d.recipes.length+' recipes.'}catch(err){$('bkMsg').textContent='That file is not a recipe backup.'}e.target.value=''};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
